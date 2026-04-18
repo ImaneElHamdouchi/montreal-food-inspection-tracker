@@ -98,6 +98,73 @@
       background: #0055b3;
     }
 
+    input[type="date"] {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #ccd0d9;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    input[type="date"]:focus {
+      border-color: #0055b3;
+      box-shadow: 0 0 0 3px rgba(0,85,179,0.12);
+    }
+
+    #results-section {
+      display: none;
+      width: 100%;
+      max-width: 520px;
+      margin-top: 24px;
+    }
+
+    #results-section h3 {
+      font-size: 1rem;
+      color: #003366;
+      margin-bottom: 12px;
+    }
+
+    #contrevenants-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    #contrevenants-table th {
+      background: #003366;
+      color: #fff;
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 0.875rem;
+    }
+
+    #contrevenants-table td {
+      padding: 10px 16px;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 0.9rem;
+    }
+
+    #contrevenants-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    #contrevenants-table tr:hover td {
+      background: #f7f9ff;
+    }
+
+    #ajax-error {
+      display: none;
+      color: #c0392b;
+      font-size: 0.875rem;
+      margin-top: 10px;
+    }
+
     footer {
       margin-top: 48px;
       font-size: 0.8rem;
@@ -130,5 +197,82 @@
       <button type="submit">Rechercher</button>
     </form>
   </div>
+
+  <div class="card" style="margin-top:24px;">
+    <h2>Contrevenants par période</h2>
+    <form id="date-form">
+      <label for="du">Date de début</label>
+      <input type="date" id="du" name="du" required>
+
+      <label for="au">Date de fin</label>
+      <input type="date" id="au" name="au" required>
+
+      <p id="ajax-error"></p>
+      <button type="submit">Rechercher</button>
+    </form>
+  </div>
+
+  <div id="results-section">
+    <h3>Résultats</h3>
+    <table id="contrevenants-table">
+      <thead>
+        <tr>
+          <th>Établissement</th>
+          <th>Nombre de contraventions</th>
+        </tr>
+      </thead>
+      <tbody id="results-tbody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    document.getElementById('date-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var du = document.getElementById('du').value;
+      var au = document.getElementById('au').value;
+      var errorEl = document.getElementById('ajax-error');
+      errorEl.style.display = 'none';
+
+      fetch('/contrevenants?du=' + du + '&au=' + au)
+        .then(function (response) {
+          if (!response.ok) {
+            return response.json().then(function (d) {
+              throw new Error(d.error || 'Erreur serveur');
+            });
+          }
+          return response.json();
+        })
+        .then(function (data) {
+          var grouped = {};
+          data.forEach(function (v) {
+            var name = v.etablissement || 'Inconnu';
+            grouped[name] = (grouped[name] || 0) + 1;
+          });
+
+          var sorted = Object.entries(grouped).sort(function (a, b) {
+            return b[1] - a[1];
+          });
+
+          var tbody = document.getElementById('results-tbody');
+          tbody.innerHTML = '';
+          sorted.forEach(function (entry) {
+            var tr = document.createElement('tr');
+            var tdName = document.createElement('td');
+            var tdCount = document.createElement('td');
+            tdName.textContent = entry[0];
+            tdCount.textContent = entry[1];
+            tr.appendChild(tdName);
+            tr.appendChild(tdCount);
+            tbody.appendChild(tr);
+          });
+
+          document.getElementById('results-section').style.display = 'block';
+        })
+        .catch(function (err) {
+          errorEl.textContent = err.message;
+          errorEl.style.display = 'block';
+        });
+    });
+  </script>
 </body>
 </html>
