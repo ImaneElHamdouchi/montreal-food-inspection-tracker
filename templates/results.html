@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Résultats de recherche – Contraventions</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f4f6f9;
+      color: #222;
+      min-height: 100vh;
+      padding: 40px 16px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .top-bar h1 {
+      font-size: 1.6rem;
+      color: #003366;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: #0055b3;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border: 1px solid #0055b3;
+      border-radius: 8px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .back-link:hover {
+      background: #0055b3;
+      color: #fff;
+    }
+
+    .summary {
+      background: #e8f0fe;
+      border-left: 4px solid #003366;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: #003366;
+      margin-bottom: 28px;
+    }
+
+    .query-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .tag {
+      background: #d0e4f7;
+      color: #003366;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 60px 20px;
+      color: #888;
+      font-size: 1rem;
+    }
+
+    .violation-card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+      padding: 24px 28px;
+      margin-bottom: 20px;
+    }
+
+    .violation-card h2 {
+      font-size: 1.1rem;
+      color: #003366;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e8ecf1;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px 24px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .field dt {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #888;
+    }
+
+    .field dd {
+      font-size: 0.9rem;
+      color: #222;
+      word-break: break-word;
+    }
+
+    .field dd.empty {
+      color: #bbb;
+      font-style: italic;
+    }
+
+    .statut-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .statut-badge.ferme { background: #fde8e8; color: #b91c1c; }
+    .statut-badge.ouvert { background: #d1fae5; color: #065f46; }
+    .statut-badge.default { background: #e5e7eb; color: #374151; }
+
+    footer {
+      margin-top: 48px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <h1>Résultats de recherche</h1>
+      <a href="/" class="back-link">← Nouvelle recherche</a>
+    </div>
+
+    <div class="query-tags">
+      {% if etablissement %}
+        <span class="tag">Établissement : {{ etablissement }}</span>
+      {% endif %}
+      {% if proprietaire %}
+        <span class="tag">Propriétaire : {{ proprietaire }}</span>
+      {% endif %}
+      {% if rue %}
+        <span class="tag">Rue : {{ rue }}</span>
+      {% endif %}
+    </div>
+
+    {% if violations %}
+      <div class="summary">
+        {{ violations | length }} contravention{{ 's' if violations | length > 1 else '' }} trouvée{{ 's' if violations | length > 1 else '' }}.
+      </div>
+
+      {% for v in violations %}
+        <div class="violation-card">
+          <h2>{{ v['etablissement'] or '(établissement inconnu)' }}</h2>
+          <dl class="fields">
+            <div class="field">
+              <dt>No. poursuite</dt>
+              <dd>{{ v['id_poursuite'] }}</dd>
+            </div>
+            <div class="field">
+              <dt>ID établissement</dt>
+              <dd>{{ v['business_id'] }}</dd>
+            </div>
+            <div class="field">
+              <dt>Propriétaire</dt>
+              <dd>{{ v['proprietaire'] or '' }}</dd>
+            </div>
+            <div class="field">
+              <dt>Adresse</dt>
+              <dd>{{ v['adresse'] or '' }}</dd>
+            </div>
+            <div class="field">
+              <dt>Ville</dt>
+              <dd>{{ v['ville'] or '' }}</dd>
+            </div>
+            <div class="field">
+              <dt>Catégorie</dt>
+              <dd>{{ v['categorie'] or '' }}</dd>
+            </div>
+            <div class="field">
+              <dt>Date infraction</dt>
+              <dd>{{ v['date'] or '' }}</dd>
+            </div>
+            <div class="field">
+              <dt>Date jugement</dt>
+              <dd>{{ v['date_jugement'] or '' }}</dd>
+            </div>
+            <div class="field">
+              <dt>Montant ($)</dt>
+              <dd>{{ v['montant'] if v['montant'] is not none else '' }}</dd>
+            </div>
+            <div class="field">
+              <dt>Statut</dt>
+              <dd>
+                {% if v['statut'] %}
+                  {% set s = v['statut'] | lower %}
+                  {% if 'ferm' in s %}
+                    <span class="statut-badge ferme">{{ v['statut'] }}</span>
+                  {% elif 'ouvert' in s %}
+                    <span class="statut-badge ouvert">{{ v['statut'] }}</span>
+                  {% else %}
+                    <span class="statut-badge default">{{ v['statut'] }}</span>
+                  {% endif %}
+                {% endif %}
+              </dd>
+            </div>
+            <div class="field">
+              <dt>Date statut</dt>
+              <dd>{{ v['date_statut'] or '' }}</dd>
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <dt>Description</dt>
+              <dd>{{ v['description'] or '' }}</dd>
+            </div>
+          </dl>
+        </div>
+      {% endfor %}
+
+    {% else %}
+      <div class="no-results">
+        {% if not etablissement and not proprietaire and not rue %}
+          Veuillez entrer au moins un critère de recherche.
+        {% else %}
+          Aucune contravention trouvée pour ces critères.
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  <footer>Source : <a href="https://donnees.montreal.ca" target="_blank">
+    donnees.montreal.ca</a></footer>
+</body>
+</html>

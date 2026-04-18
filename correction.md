@@ -1,5 +1,7 @@
 # Correction
 
+# TODO!!! VIDER LA DB AVANT DE ZIP ET ENVOYER
+
 ## A1
 
 ### Comment tester
@@ -37,3 +39,30 @@ print(f'{count} lignes dans la table violations')
 conn.close()
 "
 ```
+
+## A2
+
+### Comment tester
+
+1. S'assurer que la base de données est peuplée (voir A1 ci-dessus).
+
+2. Installer Flask si ce n'est pas déjà fait :
+
+```bash
+pip install flask
+```
+
+3. Lancer l'application :
+
+```bash
+python3 app.py
+```
+
+4. Ouvrir le navigateur à l'adresse `http://127.0.0.1:5000/`.
+
+5. Effectuer une recherche, par exemple :
+   - **Nom d'établissement** : `pizza`
+   - **Propriétaire** : `tremblay`
+   - **Rue** : `rosemont`
+
+   Les résultats s'affichent sur la page `/recherche` avec l'ensemble des champs de chaque contravention trouvée.

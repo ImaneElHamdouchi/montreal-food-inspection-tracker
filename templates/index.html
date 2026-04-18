@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inspections alimentaires – Montréal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f4f6f9;
+      color: #222;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 16px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: #003366;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: #555;
+      font-size: 1rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      padding: 36px 40px;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      color: #003366;
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #ccd0d9;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: #0055b3;
+      box-shadow: 0 0 0 3px rgba(0,85,179,0.12);
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: #888;
+      margin-top: -14px;
+      margin-bottom: 18px;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 12px;
+      background: #003366;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 4px;
+    }
+
+    button[type="submit"]:hover {
+      background: #0055b3;
+    }
+
+    footer {
+      margin-top: 48px;
+      font-size: 0.8rem;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Contraventions alimentaires – Montréal</h1>
+    <p>Données ouvertes de la Ville de Montréal sur les inspections alimentaires</p>
+  </header>
+
+  <div class="card">
+    <h2>Rechercher des contraventions</h2>
+    <form action="/recherche" method="get">
+      <label for="etablissement">Nom de l'établissement</label>
+      <input type="text" id="etablissement" name="etablissement"
+             placeholder="ex. Restaurant Le Coin">
+
+      <label for="proprietaire">Propriétaire</label>
+      <input type="text" id="proprietaire" name="proprietaire"
+             placeholder="ex. Dupont">
+
+      <label for="rue">Rue / adresse</label>
+      <input type="text" id="rue" name="rue"
+             placeholder="ex. boulevard Rosemont">
+      <p class="hint">Entrez au moins un critère de recherche.</p>
+
+      <button type="submit">Rechercher</button>
+    </form>
+  </div>
+</body>
+</html>
