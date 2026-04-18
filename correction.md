@@ -46,10 +46,10 @@ conn.close()
 
 1. S'assurer que la base de données est peuplée (voir A1 ci-dessus).
 
-2. Installer Flask si ce n'est pas déjà fait :
+2. Installer les dépendances si ce n'est pas déjà fait :
 
 ```bash
-pip install flask
+pip install -r requirements.txt
 ```
 
 3. Lancer l'application :
@@ -66,3 +66,35 @@ python3 app.py
    - **Rue** : `rosemont`
 
    Les résultats s'affichent sur la page `/recherche` avec l'ensemble des champs de chaque contravention trouvée.
+
+## A3
+
+### Fonctionnalité implémentée
+
+Un `BackgroundScheduler` (APScheduler) est démarré au lancement de l'application Flask. Il exécute automatiquement la synchronisation des données de la ville de Montréal chaque jour à minuit (00h00) en appelant la fonction `main()` de `import_data.py`. Cette fonction télécharge le fichier CSV des infractions alimentaires et met à jour la base de données SQLite via `INSERT OR REPLACE`.
+
+### Comment tester
+
+1. Installer les dépendances :
+
+```bash
+pip install -r requirements.txt
+```
+
+2. Lancer l'application :
+
+```bash
+python3 app.py
+```
+
+3. Vérifier que le scheduler et l'application démarrent sans erreur dans les logs de démarrage Flask.
+
+4. Pour tester le déclenchement sans attendre minuit, modifier temporairement le job dans `app.py` pour qu'il s'exécute dans quelques secondes :
+
+```python
+from datetime import datetime, timedelta
+run_time = datetime.now() + timedelta(seconds=10)
+scheduler.add_job(sync_data, "date", run_date=run_time)
+```
+
+Relancer l'application et observer après ~10 secondes les messages de téléchargement et d'insertion dans la console.

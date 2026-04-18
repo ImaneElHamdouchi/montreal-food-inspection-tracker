@@ -1,8 +1,17 @@
 import sqlite3
 from flask import Flask, render_template, request
+from apscheduler.schedulers.background import BackgroundScheduler
+from import_data import main as sync_data
+# from datetime import datetime, timedelta
 
 app = Flask(__name__)
 DB_PATH = "db/violations.db"
+
+scheduler = BackgroundScheduler()
+scheduler.add_job(sync_data, "cron", hour=0, minute=0)
+# run_time = datetime.now() + timedelta(seconds=10)
+# scheduler.add_job(sync_data, "date", run_date=run_time)
+scheduler.start()
 
 
 def get_db_connection():
