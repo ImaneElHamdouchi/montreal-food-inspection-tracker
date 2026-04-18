@@ -98,3 +98,40 @@ scheduler.add_job(sync_data, "date", run_date=run_time)
 ```
 
 Relancer l'application et observer après ~10 secondes les messages de téléchargement et d'insertion dans la console.
+
+## A4
+
+### Régénérer la documentation HTML
+
+Si `api.raml` est modifié, regénérer `static/doc.html` avec :
+
+```bash
+raml2html api.raml -o static/doc.html
+```
+
+### Comment tester
+
+1. S'assurer que la base de données est peuplée (voir A1 ci-dessus).
+
+2. Lancer l'application :
+
+```bash
+python3 app.py
+```
+
+3. Tester le service REST :
+
+```bash
+# Requête valide – retourne du JSON
+curl "http://127.0.0.1:5000/contrevenants?du=2012-01-01&au=2013-12-31"
+
+# Paramètres manquants – retourne HTTP 400
+curl "http://127.0.0.1:5000/contrevenants?du=2012-01-01"
+
+# Format invalide – retourne HTTP 400
+curl "http://127.0.0.1:5000/contrevenants?du=01-01-2012&au=31-12-2013"
+```
+
+4. Consulter la documentation HTML de l'API :
+
+Ouvrir `http://127.0.0.1:5000/doc` dans le navigateur.

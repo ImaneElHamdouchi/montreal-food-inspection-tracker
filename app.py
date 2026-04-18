@@ -1,5 +1,6 @@
+import re
 import sqlite3
-from flask import Flask, render_template, request
+from flask import Flask, jsonify, render_template, request, send_file
 from apscheduler.schedulers.background import BackgroundScheduler
 from import_data import main as sync_data
 # from datetime import datetime, timedelta
@@ -60,6 +61,37 @@ def recherche():
         proprietaire=proprietaire,
         rue=rue,
     )
+
+
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+@app.route("/contrevenants")
+def contrevenants():
+    du = request.args.get("du", "").strip()
+    au = request.args.get("au", "").strip()
+
+    if not du or not au or not DATE_RE.match(du) or not DATE_RE.match(au):
+        return jsonify(
+            {"error": "Paramètres 'du' et 'au' requis (format YYYY-MM-DD)."}
+        ), 400
+
+    du_db = du.replace("-", "")
+    au_db = au.replace("-", "")
+
+    sql = "SELECT * FROM violations WHERE date BETWEEN ? AND ?"
+    conn = get_db_connection()
+    try:
+        rows = conn.execute(sql, (du_db, au_db)).fetchall()
+    finally:
+        conn.close()
+
+    return jsonify([dict(row) for row in rows])
+
+
+@app.route("/doc")
+def doc():
+    return send_file("static/doc.html")
 
 
 if __name__ == "__main__":

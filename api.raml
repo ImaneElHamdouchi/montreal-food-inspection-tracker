@@ -1,0 +1,104 @@
+#%RAML 1.0
+title: Inspections alimentaires – Montréal
+version: v1
+baseUri: http://localhost:5000
+mediaType: application/json
+
+/contrevenants:
+  get:
+    description: >
+      Retourne la liste des contraventions (infractions alimentaires) émises
+      entre deux dates incluses, spécifiées au format ISO 8601 (YYYY-MM-DD).
+    queryParameters:
+      du:
+        displayName: Date de début
+        description: >
+          Date de début de la période de recherche (format ISO 8601).
+          Exemple : 2022-05-08
+        type: string
+        pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        required: true
+        example: "2022-05-08"
+      au:
+        displayName: Date de fin
+        description: >
+          Date de fin de la période de recherche (format ISO 8601).
+          Exemple : 2024-05-15
+        type: string
+        pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        required: true
+        example: "2024-05-15"
+    responses:
+      200:
+        description: Liste des contraventions correspondant à la période demandée.
+        body:
+          application/json:
+            type: array
+            items:
+              type: object
+              properties:
+                id_poursuite:
+                  type: integer
+                  description: Identifiant unique de la poursuite.
+                business_id:
+                  type: integer
+                  description: Identifiant de l'établissement.
+                date:
+                  type: string
+                  description: Date de l'infraction (format YYYYMMDD).
+                description:
+                  type: string
+                  description: Description de l'infraction.
+                adresse:
+                  type: string
+                  description: Adresse de l'établissement.
+                date_jugement:
+                  type: string
+                  description: Date du jugement (format YYYYMMDD).
+                etablissement:
+                  type: string
+                  description: Nom de l'établissement.
+                montant:
+                  type: integer
+                  description: Montant de l'amende en dollars.
+                proprietaire:
+                  type: string
+                  description: Nom du propriétaire.
+                ville:
+                  type: string
+                  description: Ville de l'établissement.
+                statut:
+                  type: string
+                  description: Statut de la contravention.
+                date_statut:
+                  type: string
+                  description: Date du statut (format YYYYMMDD).
+                categorie:
+                  type: string
+                  description: Catégorie de l'infraction.
+            example: |
+              [
+                {
+                  "id_poursuite": 1234,
+                  "business_id": 101,
+                  "date": "20230615",
+                  "description": "Contravention à l'article 27",
+                  "adresse": "123 rue Example",
+                  "date_jugement": "20230701",
+                  "etablissement": "Restaurant Example",
+                  "montant": 500,
+                  "proprietaire": "Jean Tremblay",
+                  "ville": "Montréal",
+                  "statut": "Fermé",
+                  "date_statut": "20230701",
+                  "categorie": "Alimentation"
+                }
+              ]
+      400:
+        description: >
+          Paramètres manquants ou invalides. Les deux paramètres `du` et `au`
+          sont obligatoires et doivent respecter le format YYYY-MM-DD.
+        body:
+          application/json:
+            example: |
+              {"error": "Paramètres 'du' et 'au' requis (format YYYY-MM-DD)."}
