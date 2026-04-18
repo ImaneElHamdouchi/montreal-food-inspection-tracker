@@ -57,7 +57,9 @@
       margin-bottom: 6px;
     }
 
-    input[type="text"] {
+    input[type="text"],
+    input[type="date"],
+    select {
       width: 100%;
       padding: 10px 14px;
       border: 1px solid #ccd0d9;
@@ -66,9 +68,12 @@
       margin-bottom: 18px;
       transition: border-color 0.2s;
       outline: none;
+      background: #fff;
     }
 
-    input[type="text"]:focus {
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    select:focus {
       border-color: #0055b3;
       box-shadow: 0 0 0 3px rgba(0,85,179,0.12);
     }
@@ -98,36 +103,61 @@
       background: #0055b3;
     }
 
-    input[type="date"] {
-      width: 100%;
-      padding: 10px 14px;
-      border: 1px solid #ccd0d9;
+    /* Radio toggle */
+    .mode-toggle {
+      display: flex;
+      background: #f0f3f8;
       border-radius: 8px;
-      font-size: 0.95rem;
-      margin-bottom: 18px;
-      transition: border-color 0.2s;
-      outline: none;
+      padding: 4px;
+      margin-bottom: 24px;
+      gap: 4px;
     }
 
-    input[type="date"]:focus {
-      border-color: #0055b3;
-      box-shadow: 0 0 0 3px rgba(0,85,179,0.12);
+    .mode-toggle input[type="radio"] {
+      display: none;
     }
 
-    #results-section {
+    .mode-toggle label {
+      flex: 1;
+      text-align: center;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #666;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      margin-bottom: 0;
+    }
+
+    .mode-toggle input[type="radio"]:checked + label {
+      background: #fff;
+      color: #003366;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+
+    .form-error {
+      display: none;
+      color: #c0392b;
+      font-size: 0.875rem;
+      margin-bottom: 12px;
+    }
+
+    /* Result panels */
+    .results-section {
       display: none;
       width: 100%;
-      max-width: 520px;
+      max-width: 760px;
       margin-top: 24px;
     }
 
-    #results-section h3 {
+    .results-section h3 {
       font-size: 1rem;
       color: #003366;
       margin-bottom: 12px;
     }
 
-    #contrevenants-table {
+    .results-table {
       width: 100%;
       border-collapse: collapse;
       background: #fff;
@@ -136,7 +166,7 @@
       box-shadow: 0 4px 20px rgba(0,0,0,0.08);
     }
 
-    #contrevenants-table th {
+    .results-table th {
       background: #003366;
       color: #fff;
       text-align: left;
@@ -144,25 +174,18 @@
       font-size: 0.875rem;
     }
 
-    #contrevenants-table td {
+    .results-table td {
       padding: 10px 16px;
       border-bottom: 1px solid #f0f0f0;
       font-size: 0.9rem;
     }
 
-    #contrevenants-table tr:last-child td {
+    .results-table tr:last-child td {
       border-bottom: none;
     }
 
-    #contrevenants-table tr:hover td {
+    .results-table tr:hover td {
       background: #f7f9ff;
-    }
-
-    #ajax-error {
-      display: none;
-      color: #c0392b;
-      font-size: 0.875rem;
-      margin-top: 10px;
     }
 
     footer {
@@ -178,6 +201,7 @@
     <p>Données ouvertes de la Ville de Montréal sur les inspections alimentaires</p>
   </header>
 
+  <!-- Card 1 : Recherche standard -->
   <div class="card">
     <h2>Rechercher des contraventions</h2>
     <form action="/recherche" method="get">
@@ -198,23 +222,68 @@
     </form>
   </div>
 
+  <!-- Card 2 : Recherche Ajax -->
   <div class="card" style="margin-top:24px;">
-    <h2>Contrevenants par période</h2>
-    <form id="date-form">
-      <label for="du">Date de début</label>
-      <input type="date" id="du" name="du" required>
+    <h2>Recherche Ajax</h2>
 
-      <label for="au">Date de fin</label>
-      <input type="date" id="au" name="au" required>
+    <div class="mode-toggle">
+      <input type="radio" id="mode-restaurant" name="search-mode"
+             value="restaurant" checked>
+      <label for="mode-restaurant">Par restaurant</label>
+      <input type="radio" id="mode-periode" name="search-mode"
+             value="periode">
+      <label for="mode-periode">Par période</label>
+    </div>
 
-      <p id="ajax-error"></p>
-      <button type="submit">Rechercher</button>
-    </form>
+    <!-- Panel : par restaurant -->
+    <div id="panel-restaurant">
+      <form id="restaurant-form">
+        <label for="restaurant-select">Restaurant</label>
+        <select id="restaurant-select">
+          <option value="">-- Chargement de la liste... --</option>
+        </select>
+        <p class="form-error" id="restaurant-error"></p>
+        <button type="submit">Rechercher</button>
+      </form>
+    </div>
+
+    <!-- Panel : par période -->
+    <div id="panel-periode" style="display:none;">
+      <form id="date-form">
+        <label for="du">Date de début</label>
+        <input type="date" id="du" name="du">
+
+        <label for="au">Date de fin</label>
+        <input type="date" id="au" name="au">
+
+        <p class="form-error" id="ajax-error"></p>
+        <button type="submit">Rechercher</button>
+      </form>
+    </div>
   </div>
 
-  <div id="results-section">
+  <!-- Panel résultats : infractions par restaurant -->
+  <div id="infractions-section" class="results-section">
+    <h3 id="infractions-title">Infractions</h3>
+    <table class="results-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Adresse</th>
+          <th>Montant ($)</th>
+          <th>Statut</th>
+          <th>Catégorie</th>
+        </tr>
+      </thead>
+      <tbody id="infractions-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- Panel résultats : contrevenants par période -->
+  <div id="results-section" class="results-section">
     <h3>Résultats</h3>
-    <table id="contrevenants-table">
+    <table class="results-table">
       <thead>
         <tr>
           <th>Établissement</th>
@@ -226,53 +295,153 @@
   </div>
 
   <script>
-    document.getElementById('date-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var du = document.getElementById('du').value;
-      var au = document.getElementById('au').value;
-      var errorEl = document.getElementById('ajax-error');
-      errorEl.style.display = 'none';
-
-      fetch('/contrevenants?du=' + du + '&au=' + au)
-        .then(function (response) {
-          if (!response.ok) {
-            return response.json().then(function (d) {
-              throw new Error(d.error || 'Erreur serveur');
-            });
-          }
-          return response.json();
-        })
-        .then(function (data) {
-          var grouped = {};
-          data.forEach(function (v) {
-            var name = v.etablissement || 'Inconnu';
-            grouped[name] = (grouped[name] || 0) + 1;
-          });
-
-          var sorted = Object.entries(grouped).sort(function (a, b) {
-            return b[1] - a[1];
-          });
-
-          var tbody = document.getElementById('results-tbody');
-          tbody.innerHTML = '';
-          sorted.forEach(function (entry) {
-            var tr = document.createElement('tr');
-            var tdName = document.createElement('td');
-            var tdCount = document.createElement('td');
-            tdName.textContent = entry[0];
-            tdCount.textContent = entry[1];
-            tr.appendChild(tdName);
-            tr.appendChild(tdCount);
-            tbody.appendChild(tr);
-          });
-
-          document.getElementById('results-section').style.display = 'block';
-        })
-        .catch(function (err) {
-          errorEl.textContent = err.message;
-          errorEl.style.display = 'block';
-        });
+    /* ---------- radio toggle ---------- */
+    document.querySelectorAll('input[name="search-mode"]').forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        var isRestaurant = this.value === 'restaurant';
+        document.getElementById('panel-restaurant').style.display =
+          isRestaurant ? '' : 'none';
+        document.getElementById('panel-periode').style.display =
+          isRestaurant ? 'none' : '';
+        document.getElementById('infractions-section').style.display = 'none';
+        document.getElementById('results-section').style.display = 'none';
+      });
     });
+
+    /* ---------- init le dropdown ---------- */
+    (function () {
+      var select = document.getElementById('restaurant-select');
+      fetch('/restaurants')
+        .then(function (r) { return r.json(); })
+        .then(function (names) {
+          select.innerHTML =
+            '<option value="">-- Sélectionner un restaurant --</option>';
+          names.forEach(function (name) {
+            var opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = name;
+            select.appendChild(opt);
+          });
+        })
+        .catch(function () {
+          select.innerHTML =
+            '<option value="">-- Erreur de chargement --</option>';
+        });
+    }());
+
+    /* ---------- recherche par restaurant ---------- */
+    document.getElementById('restaurant-form').addEventListener(
+      'submit',
+      function (e) {
+        e.preventDefault();
+        var nom = document.getElementById('restaurant-select').value;
+        var errorEl = document.getElementById('restaurant-error');
+        errorEl.style.display = 'none';
+
+        if (!nom) {
+          errorEl.textContent = 'Veuillez sélectionner un restaurant.';
+          errorEl.style.display = 'block';
+          return;
+        }
+
+        fetch('/infractions?etablissement=' + encodeURIComponent(nom))
+          .then(function (response) {
+            if (!response.ok) {
+              return response.json().then(function (d) {
+                throw new Error(d.error || 'Erreur serveur');
+              });
+            }
+            return response.json();
+          })
+          .then(function (data) {
+            var tbody = document.getElementById('infractions-tbody');
+            tbody.innerHTML = '';
+            data.forEach(function (v) {
+              var tr = document.createElement('tr');
+              [
+                v.date || '',
+                v.description || '',
+                v.adresse || '',
+                v.montant !== undefined ? v.montant : '',
+                v.statut || '',
+                v.categorie || ''
+              ].forEach(function (val) {
+                var td = document.createElement('td');
+                td.textContent = val;
+                tr.appendChild(td);
+              });
+              tbody.appendChild(tr);
+            });
+            document.getElementById('infractions-title').textContent =
+              'Infractions – ' + nom + ' (' + data.length + ')';
+            document.getElementById('infractions-section').style.display =
+              'block';
+          })
+          .catch(function (err) {
+            errorEl.textContent = err.message;
+            errorEl.style.display = 'block';
+          });
+      }
+    );
+
+    /* ---------- recherche par date range ---------- */
+    document.getElementById('date-form').addEventListener(
+      'submit',
+      function (e) {
+        e.preventDefault();
+        var du = document.getElementById('du').value;
+        var au = document.getElementById('au').value;
+        var errorEl = document.getElementById('ajax-error');
+        errorEl.style.display = 'none';
+
+        if (!du || !au) {
+          errorEl.textContent =
+            'Veuillez saisir une date de début et une date de fin.';
+          errorEl.style.display = 'block';
+          return;
+        }
+
+        fetch('/contrevenants?du=' + du + '&au=' + au)
+          .then(function (response) {
+            if (!response.ok) {
+              return response.json().then(function (d) {
+                throw new Error(d.error || 'Erreur serveur');
+              });
+            }
+            return response.json();
+          })
+          .then(function (data) {
+            var grouped = {};
+            data.forEach(function (v) {
+              var name = v.etablissement || 'Inconnu';
+              grouped[name] = (grouped[name] || 0) + 1;
+            });
+
+            var sorted = Object.entries(grouped).sort(function (a, b) {
+              return b[1] - a[1];
+            });
+
+            var tbody = document.getElementById('results-tbody');
+            tbody.innerHTML = '';
+            sorted.forEach(function (entry) {
+              var tr = document.createElement('tr');
+              var tdName = document.createElement('td');
+              var tdCount = document.createElement('td');
+              tdName.textContent = entry[0];
+              tdCount.textContent = entry[1];
+              tr.appendChild(tdName);
+              tr.appendChild(tdCount);
+              tbody.appendChild(tr);
+            });
+
+            document.getElementById('results-section').style.display = 'block';
+          })
+          .catch(function (err) {
+            errorEl.textContent = err.message;
+            errorEl.style.display = 'block';
+          });
+      }
+    );
   </script>
 </body>
 </html>

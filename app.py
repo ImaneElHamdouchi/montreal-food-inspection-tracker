@@ -89,6 +89,39 @@ def contrevenants():
     return jsonify([dict(row) for row in rows])
 
 
+@app.route("/restaurants")
+def restaurants():
+    conn = get_db_connection()
+    try:
+        rows = conn.execute(
+            "SELECT DISTINCT etablissement FROM violations"
+            " WHERE etablissement IS NOT NULL AND etablissement != ''"
+            " ORDER BY etablissement"
+        ).fetchall()
+    finally:
+        conn.close()
+    return jsonify([row["etablissement"] for row in rows])
+
+
+@app.route("/infractions")
+def infractions():
+    etablissement = request.args.get("etablissement", "").strip()
+    if not etablissement:
+        return jsonify(
+            {"error": "Paramètre 'etablissement' requis."}
+        ), 400
+
+    conn = get_db_connection()
+    try:
+        rows = conn.execute(
+            "SELECT * FROM violations WHERE etablissement = ?",
+            (etablissement,)
+        ).fetchall()
+    finally:
+        conn.close()
+    return jsonify([dict(row) for row in rows])
+
+
 @app.route("/doc")
 def doc():
     return send_file("static/doc.html")

@@ -102,3 +102,74 @@ mediaType: application/json
           application/json:
             example: |
               {"error": "Paramètres 'du' et 'au' requis (format YYYY-MM-DD)."}
+
+/restaurants:
+  get:
+    description: >
+      Retourne la liste de tous les noms distincts d'établissements présents
+      dans la base de données, triés par ordre alphabétique. Cette liste est
+      destinée à peupler la liste déroulante de recherche par restaurant.
+    responses:
+      200:
+        description: Liste triée des noms d'établissements distincts.
+        body:
+          application/json:
+            type: array
+            items:
+              type: string
+            example: |
+              ["Restaurant A", "Restaurant B", "Restaurant C"]
+
+/infractions:
+  get:
+    description: >
+      Retourne toutes les infractions enregistrées pour l'établissement dont
+      le nom exact est fourni en paramètre.
+    queryParameters:
+      etablissement:
+        displayName: Nom de l'établissement
+        description: Nom exact de l'établissement (tel que retourné par /restaurants).
+        type: string
+        required: true
+        example: "Restaurant Example"
+    responses:
+      200:
+        description: Liste des infractions de l'établissement demandé.
+        body:
+          application/json:
+            type: array
+            items:
+              type: object
+              properties:
+                id_poursuite:
+                  type: integer
+                business_id:
+                  type: integer
+                date:
+                  type: string
+                description:
+                  type: string
+                adresse:
+                  type: string
+                date_jugement:
+                  type: string
+                etablissement:
+                  type: string
+                montant:
+                  type: integer
+                proprietaire:
+                  type: string
+                ville:
+                  type: string
+                statut:
+                  type: string
+                date_statut:
+                  type: string
+                categorie:
+                  type: string
+      400:
+        description: Paramètre 'etablissement' manquant.
+        body:
+          application/json:
+            example: |
+              {"error": "Paramètre 'etablissement' requis."}

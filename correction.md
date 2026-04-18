@@ -150,8 +150,11 @@ python3 app.py
 
 3. Ouvrir le navigateur à l'adresse `http://127.0.0.1:5000/`.
 
-4. Dans le formulaire **Contrevenants par période**, saisir deux dates, par exemple :
-   - **Date de début** : `2012-01-01`
-   - **Date de fin** : `2013-12-31`
+4. Dans la section **Recherche Ajax > Par restaurant**, la liste déroulante se remplit automatiquement avec tous les restaurants (requête Ajax vers `/restaurants`).
 
-5. Cliquer sur **Rechercher** et vérifier que le tableau des contrevenants s'affiche avec le nom de chaque établissement et son nombre de contraventions pour la période.
+5. Sélectionner un restaurant dans la liste, par exemple
+   **YAMASA SUSHI**, puis cliquer sur **Rechercher**.
+
+6. Vérifier que le tableau des infractions s'affiche avec la date, la
+   description, l'adresse, le montant, le statut et la catégorie de chaque
+   infraction.
