@@ -256,3 +256,30 @@ mediaType: application/json
                 "details": ["'etablissement' is a required property"]
               }
 
+/inspection/{id}:
+  uriParameters:
+    id:
+      displayName: Identifiant de la demande
+      description: Identifiant entier unique de la demande d'inspection à supprimer.
+      type: integer
+      required: true
+      example: 1
+  delete:
+    description: >
+      Supprime une demande d'inspection existante identifiée par son
+      identifiant entier. Retourne une erreur 404 si aucune demande ne
+      correspond à cet identifiant.
+    responses:
+      200:
+        description: Demande d'inspection supprimée avec succès.
+        body:
+          application/json:
+            example: |
+              {"message": "Demande d'inspection supprimée avec succès."}
+      404:
+        description: Aucune demande d'inspection ne correspond à l'identifiant fourni.
+        body:
+          application/json:
+            example: |
+              {"error": "Demande d'inspection introuvable."}
+

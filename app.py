@@ -191,6 +191,31 @@ def inspection():
     return jsonify({"message": "Demande d'inspection créée avec succès."}), 201
 
 
+@app.route("/inspection/<int:id>", methods=["DELETE"])
+def supprimer_inspection(id):
+    """Supprime une demande d'inspection selon son identifiant."""
+    conn = get_db_connection()
+    try:
+        # Vérifier que la demande existe avant de la supprimer
+        inspection = conn.execute(
+            "SELECT id FROM inspections WHERE id = ?", (id,)
+        ).fetchone()
+
+        if inspection is None:
+            return jsonify(
+                {"error": "Demande d'inspection introuvable."}
+            ), 404
+
+        conn.execute("DELETE FROM inspections WHERE id = ?", (id,))
+        conn.commit()
+    finally:
+        conn.close()
+
+    return jsonify(
+        {"message": "Demande d'inspection supprimée avec succès."}
+    ), 200
+
+
 @app.route("/plainte")
 def plainte():
     return render_template("plainte.html")

@@ -234,3 +234,43 @@ curl -s -X POST http://127.0.0.1:5000/inspection \
    s'affiche si la demande est acceptée.
 
 6. Consulter la documentation de l'endpoint sur `http://127.0.0.1:5000/doc`.
+
+## D2
+
+### Comment tester
+
+1. S'assurer que la base de données est peuplée (voir A1 ci-dessus).
+
+2. Lancer l'application :
+
+```bash
+python3 app.py
+```
+
+3. Créer d'abord une demande d'inspection pour obtenir un identifiant :
+
+```bash
+curl -s -X POST http://127.0.0.1:5000/inspection \
+  -H "Content-Type: application/json" \
+  -d '{
+    "etablissement": "Restaurant À Supprimer",
+    "adresse": "789 rue Test",
+    "ville": "Montréal",
+    "date_visite": "2024-07-01",
+    "nom_client": "Dupont",
+    "prenom_client": "Marie",
+    "description": "Test de suppression."
+  }'
+```
+
+4. Récupérer l'identifiant de la demande créée (ex : `1`) puis la supprimer :
+
+```bash
+# Suppression valide – retourne HTTP 200
+curl -s -X DELETE http://127.0.0.1:5000/inspection/1
+
+# Identifiant inexistant – retourne HTTP 404
+curl -s -X DELETE http://127.0.0.1:5000/inspection/9999
+```
+
+5. Consulter la documentation de l'endpoint sur `http://127.0.0.1:5000/doc`.
