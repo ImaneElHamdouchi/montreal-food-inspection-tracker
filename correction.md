@@ -274,3 +274,50 @@ curl -s -X DELETE http://127.0.0.1:5000/inspection/9999
 ```
 
 5. Consulter la documentation de l'endpoint sur `http://127.0.0.1:5000/doc`.
+
+## D3
+
+### Comment tester
+
+1. S'assurer que la base de données est peuplée (voir A1 ci-dessus).
+
+2. Lancer l'application :
+
+```bash
+python3 app.py
+```
+
+3. Ouvrir le navigateur à l'adresse `http://127.0.0.1:5000/`.
+
+4. Dans la section **Recherche Ajax > Par période**, saisir une période qui
+   retourne des résultats, par exemple :
+   - **Date de début** : `2012-01-01`
+   - **Date de fin** : `2013-12-31`
+
+5. Vérifier que le tableau affiche maintenant les colonnes :
+   `Business ID`, `Établissement`, `Propriétaire`, `Adresse`, `Ville`,
+   `Nombre de contraventions` et `Actions`.
+
+6. Tester la modification :
+   - Cliquer sur **Modifier** sur une ligne.
+   - Changer les champs du contrevenant puis cliquer sur **Enregistrer**.
+   - Vérifier qu'un message de succès s'affiche.
+   - Vérifier que la ligne du tableau est mise à jour immédiatement.
+
+7. Tester la suppression :
+   - Cliquer sur **Supprimer** sur une ligne.
+   - Confirmer la suppression.
+   - Vérifier qu'un message de succès s'affiche.
+   - Vérifier que la ligne disparaît du tableau.
+
+8. Vérifier la persistance après synchronisation :
+
+```bash
+python3 import_data.py
+```
+
+- Refaire la même recherche par période.
+- Vérifier qu'un contrevenant supprimé ne réapparaît pas.
+- Vérifier qu'un contrevenant modifié conserve ses nouvelles valeurs.
+
+9. Vérifier la documentation de l'API sur `http://127.0.0.1:5000/doc`.

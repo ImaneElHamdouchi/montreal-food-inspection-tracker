@@ -143,6 +143,27 @@
       margin-bottom: 12px;
     }
 
+    .feedback {
+      display: none;
+      width: 100%;
+      max-width: 760px;
+      margin-top: 24px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .feedback.success {
+      background: #e9f8ef;
+      color: #1f6f43;
+    }
+
+    .feedback.error {
+      background: #fdecec;
+      color: #a93226;
+    }
+
     /* Result panels */
     .results-section {
       display: none;
@@ -186,6 +207,81 @@
 
     .results-table tr:hover td {
       background: #f7f9ff;
+    }
+
+    .actions-cell {
+      white-space: nowrap;
+    }
+
+    .action-button {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 8px;
+    }
+
+    .action-button.edit {
+      background: #e8f1ff;
+      color: #003366;
+    }
+
+    .action-button.delete {
+      background: #fdecec;
+      color: #a93226;
+    }
+
+    .empty-row {
+      text-align: center;
+      color: #777;
+      font-style: italic;
+    }
+
+    dialog {
+      border: none;
+      border-radius: 12px;
+      padding: 0;
+      width: min(100%, 520px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    dialog::backdrop {
+      background: rgba(0,0,0,0.35);
+    }
+
+    .dialog-content {
+      padding: 28px;
+    }
+
+    .dialog-content h3 {
+      color: #003366;
+      margin-bottom: 16px;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .secondary-button {
+      border: 1px solid #ccd0d9;
+      background: #fff;
+      color: #333;
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .inline-error {
+      display: none;
+      color: #c0392b;
+      font-size: 0.875rem;
+      margin-bottom: 14px;
     }
 
     footer {
@@ -262,6 +358,8 @@
     </div>
   </div>
 
+  <div id="feedback-banner" class="feedback"></div>
+
   <!-- Panel résultats : infractions par restaurant -->
   <div id="infractions-section" class="results-section">
     <h3 id="infractions-title">Infractions</h3>
@@ -286,16 +384,278 @@
     <table class="results-table">
       <thead>
         <tr>
+          <th>Business ID</th>
           <th>Établissement</th>
+          <th>Propriétaire</th>
+          <th>Adresse</th>
+          <th>Ville</th>
           <th>Nombre de contraventions</th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody id="results-tbody"></tbody>
     </table>
   </div>
 
+  <dialog id="edit-dialog">
+    <div class="dialog-content">
+      <h3>Modifier le contrevenant</h3>
+      <form id="edit-form">
+        <input type="hidden" id="edit-business-id">
+
+        <label for="edit-etablissement">Établissement</label>
+        <input type="text" id="edit-etablissement" name="etablissement">
+
+        <label for="edit-proprietaire">Propriétaire</label>
+        <input type="text" id="edit-proprietaire" name="proprietaire">
+
+        <label for="edit-adresse">Adresse</label>
+        <input type="text" id="edit-adresse" name="adresse">
+
+        <label for="edit-ville">Ville</label>
+        <input type="text" id="edit-ville" name="ville">
+
+        <p id="edit-error" class="inline-error"></p>
+
+        <div class="dialog-actions">
+          <button type="button" class="secondary-button" id="cancel-edit">
+            Annuler
+          </button>
+          <button type="submit">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
   <script>
-    /* ---------- radio toggle ---------- */
+    var contrevenantsPeriode = [];
+    var editDialog = document.getElementById('edit-dialog');
+
+    function showFeedback(message, type) {
+      var banner = document.getElementById('feedback-banner');
+      banner.textContent = message;
+      banner.className = 'feedback ' + type;
+      banner.style.display = 'block';
+    }
+
+    function clearFeedback() {
+      var banner = document.getElementById('feedback-banner');
+      banner.textContent = '';
+      banner.className = 'feedback';
+      banner.style.display = 'none';
+    }
+
+    function renderEmptyContrevenantsRow(message) {
+      var tbody = document.getElementById('results-tbody');
+      var tr = document.createElement('tr');
+      var td = document.createElement('td');
+      td.colSpan = 7;
+      td.className = 'empty-row';
+      td.textContent = message;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    }
+
+    function renderContrevenants() {
+      var tbody = document.getElementById('results-tbody');
+      tbody.innerHTML = '';
+
+      if (!contrevenantsPeriode.length) {
+        renderEmptyContrevenantsRow('Aucun contrevenant trouvé pour cette période.');
+        document.getElementById('results-section').style.display = 'block';
+        return;
+      }
+
+      contrevenantsPeriode.forEach(function (contrevenant) {
+        var tr = document.createElement('tr');
+
+        [
+          contrevenant.business_id,
+          contrevenant.etablissement,
+          contrevenant.proprietaire,
+          contrevenant.adresse,
+          contrevenant.ville,
+          contrevenant.count
+        ].forEach(function (value) {
+          var td = document.createElement('td');
+          td.textContent = value || '';
+          tr.appendChild(td);
+        });
+
+        var actionsTd = document.createElement('td');
+        actionsTd.className = 'actions-cell';
+
+        var editButton = document.createElement('button');
+        editButton.type = 'button';
+        editButton.className = 'action-button edit';
+        editButton.textContent = 'Modifier';
+        editButton.addEventListener('click', function () {
+          openEditDialog(contrevenant);
+        });
+
+        var deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'action-button delete';
+        deleteButton.textContent = 'Supprimer';
+        deleteButton.addEventListener('click', function () {
+          deleteContrevenant(contrevenant);
+        });
+
+        actionsTd.appendChild(editButton);
+        actionsTd.appendChild(deleteButton);
+        tr.appendChild(actionsTd);
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('results-section').style.display = 'block';
+    }
+
+    function groupContrevenants(data) {
+      var grouped = {};
+
+      data.forEach(function (violation) {
+        if (!grouped[violation.business_id]) {
+          grouped[violation.business_id] = {
+            business_id: violation.business_id,
+            etablissement: violation.etablissement || 'Inconnu',
+            proprietaire: violation.proprietaire || '',
+            adresse: violation.adresse || '',
+            ville: violation.ville || '',
+            count: 0
+          };
+        }
+
+        grouped[violation.business_id].count += 1;
+      });
+
+      return Object.values(grouped).sort(function (a, b) {
+        return b.count - a.count;
+      });
+    }
+
+    function openEditDialog(contrevenant) {
+      clearFeedback();
+      document.getElementById('edit-business-id').value = contrevenant.business_id;
+      document.getElementById('edit-etablissement').value =
+        contrevenant.etablissement || '';
+      document.getElementById('edit-proprietaire').value =
+        contrevenant.proprietaire || '';
+      document.getElementById('edit-adresse').value = contrevenant.adresse || '';
+      document.getElementById('edit-ville').value = contrevenant.ville || '';
+      document.getElementById('edit-error').style.display = 'none';
+      editDialog.showModal();
+    }
+
+    function closeEditDialog() {
+      editDialog.close();
+      document.getElementById('edit-error').style.display = 'none';
+    }
+
+    function updateCachedContrevenant(updatedContrevenant) {
+      contrevenantsPeriode = contrevenantsPeriode.map(function (contrevenant) {
+        if (contrevenant.business_id === updatedContrevenant.business_id) {
+          return {
+            business_id: updatedContrevenant.business_id,
+            etablissement: updatedContrevenant.etablissement,
+            proprietaire: updatedContrevenant.proprietaire,
+            adresse: updatedContrevenant.adresse,
+            ville: updatedContrevenant.ville,
+            count: contrevenant.count
+          };
+        }
+        return contrevenant;
+      });
+    }
+
+    function deleteContrevenant(contrevenant) {
+      clearFeedback();
+      if (!window.confirm(
+        'Supprimer ce contrevenant et toutes ses contraventions ?'
+      )) {
+        return;
+      }
+
+      fetch('/contrevenant/' + encodeURIComponent(contrevenant.business_id), {
+        method: 'DELETE'
+      })
+        .then(function (response) {
+          return response.json().then(function (body) {
+            if (!response.ok) {
+              throw new Error(body.error || 'Erreur serveur');
+            }
+            return body;
+          });
+        })
+        .then(function (body) {
+          contrevenantsPeriode = contrevenantsPeriode.filter(function (entry) {
+            return entry.business_id !== contrevenant.business_id;
+          });
+          renderContrevenants();
+          showFeedback(body.message, 'success');
+        })
+        .catch(function (error) {
+          showFeedback(error.message, 'error');
+        });
+    }
+
+    document.getElementById('edit-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      var editError = document.getElementById('edit-error');
+      var payload = {
+        etablissement: document.getElementById('edit-etablissement').value.trim(),
+        proprietaire: document.getElementById('edit-proprietaire').value.trim(),
+        adresse: document.getElementById('edit-adresse').value.trim(),
+        ville: document.getElementById('edit-ville').value.trim()
+      };
+
+      if (!payload.etablissement || !payload.proprietaire ||
+          !payload.adresse || !payload.ville) {
+        editError.textContent = 'Tous les champs doivent être remplis.';
+        editError.style.display = 'block';
+        return;
+      }
+
+      editError.style.display = 'none';
+      clearFeedback();
+
+      fetch(
+        '/contrevenant/' + encodeURIComponent(
+          document.getElementById('edit-business-id').value
+        ),
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        }
+      )
+        .then(function (response) {
+          return response.json().then(function (body) {
+            if (!response.ok) {
+              throw new Error(body.error || 'Erreur serveur');
+            }
+            return body;
+          });
+        })
+        .then(function (body) {
+          updateCachedContrevenant(body.contrevenant);
+          renderContrevenants();
+          closeEditDialog();
+          showFeedback(body.message, 'success');
+        })
+        .catch(function (error) {
+          editError.textContent = error.message;
+          editError.style.display = 'block';
+        });
+    });
+
+    document.getElementById('cancel-edit').addEventListener('click', function () {
+      closeEditDialog();
+    });
+
+    /* ---------- bascule des modes ---------- */
     document.querySelectorAll('input[name="search-mode"]').forEach(function (radio) {
       radio.addEventListener('change', function () {
         var isRestaurant = this.value === 'restaurant';
@@ -305,10 +665,11 @@
           isRestaurant ? 'none' : '';
         document.getElementById('infractions-section').style.display = 'none';
         document.getElementById('results-section').style.display = 'none';
+        clearFeedback();
       });
     });
 
-    /* ---------- init le dropdown ---------- */
+    /* ---------- initialisation de la liste ---------- */
     (function () {
       var select = document.getElementById('restaurant-select');
       fetch('/restaurants')
@@ -337,6 +698,7 @@
         var nom = document.getElementById('restaurant-select').value;
         var errorEl = document.getElementById('restaurant-error');
         errorEl.style.display = 'none';
+        clearFeedback();
 
         if (!nom) {
           errorEl.textContent = 'Veuillez sélectionner un restaurant.';
@@ -356,6 +718,15 @@
           .then(function (data) {
             var tbody = document.getElementById('infractions-tbody');
             tbody.innerHTML = '';
+            if (!data.length) {
+              var tr = document.createElement('tr');
+              var td = document.createElement('td');
+              td.colSpan = 6;
+              td.className = 'empty-row';
+              td.textContent = 'Aucune infraction trouvée.';
+              tr.appendChild(td);
+              tbody.appendChild(tr);
+            }
             data.forEach(function (v) {
               var tr = document.createElement('tr');
               [
@@ -384,7 +755,7 @@
       }
     );
 
-    /* ---------- recherche par date range ---------- */
+    /* ---------- recherche par période ---------- */
     document.getElementById('date-form').addEventListener(
       'submit',
       function (e) {
@@ -393,6 +764,7 @@
         var au = document.getElementById('au').value;
         var errorEl = document.getElementById('ajax-error');
         errorEl.style.display = 'none';
+        clearFeedback();
 
         if (!du || !au) {
           errorEl.textContent =
@@ -411,30 +783,8 @@
             return response.json();
           })
           .then(function (data) {
-            var grouped = {};
-            data.forEach(function (v) {
-              var name = v.etablissement || 'Inconnu';
-              grouped[name] = (grouped[name] || 0) + 1;
-            });
-
-            var sorted = Object.entries(grouped).sort(function (a, b) {
-              return b[1] - a[1];
-            });
-
-            var tbody = document.getElementById('results-tbody');
-            tbody.innerHTML = '';
-            sorted.forEach(function (entry) {
-              var tr = document.createElement('tr');
-              var tdName = document.createElement('td');
-              var tdCount = document.createElement('td');
-              tdName.textContent = entry[0];
-              tdCount.textContent = entry[1];
-              tr.appendChild(tdName);
-              tr.appendChild(tdCount);
-              tbody.appendChild(tr);
-            });
-
-            document.getElementById('results-section').style.display = 'block';
+            contrevenantsPeriode = groupContrevenants(data);
+            renderContrevenants();
           })
           .catch(function (err) {
             errorEl.textContent = err.message;

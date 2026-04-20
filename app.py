@@ -9,6 +9,12 @@ import jsonschema
 
 app = Flask(__name__)
 DB_PATH = "db/violations.db"
+CONTREVENANT_UPDATE_FIELDS = (
+    "etablissement",
+    "proprietaire",
+    "adresse",
+    "ville",
+)
 
 scheduler = BackgroundScheduler()
 scheduler.add_job(sync_data, "cron", hour=0, minute=0)
@@ -21,6 +27,51 @@ def get_db_connection():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
+
+
+def get_contrevenant_actuel(conn, business_id):
+    return conn.execute(
+        """
+        SELECT business_id, etablissement, proprietaire, adresse, ville
+        FROM violations
+        WHERE business_id = ?
+        LIMIT 1
+        """,
+        (business_id,),
+    ).fetchone()
+
+
+def valider_payload_contrevenant(data):
+    if data is None:
+        return "Corps JSON invalide ou manquant."
+
+    if not isinstance(data, dict):
+        return "Le corps JSON doit être un objet."
+
+    invalid_fields = [
+        key for key in data
+        if key not in CONTREVENANT_UPDATE_FIELDS
+    ]
+    if invalid_fields:
+        return "Les champs fournis sont invalides."
+
+    if not data:
+        return "Au moins un champ doit être fourni."
+
+    for key, value in data.items():
+        if not isinstance(value, str) or not value.strip():
+            return (
+                "Chaque champ fourni doit être une chaine non vide."
+            )
+
+    return None
+
+
+def construire_update_contrevenant(snapshot, data):
+    merged = {}
+    for field in CONTREVENANT_UPDATE_FIELDS:
+        merged[field] = data.get(field, snapshot[field]).strip()
+    return merged
 
 
 @app.route("/")
@@ -122,6 +173,110 @@ def infractions():
     finally:
         conn.close()
     return jsonify([dict(row) for row in rows])
+
+
+@app.route("/contrevenant/<int:business_id>", methods=["DELETE"])
+def supprimer_contrevenant(business_id):
+    conn = get_db_connection()
+    try:
+        contrevenant = get_contrevenant_actuel(conn, business_id)
+        if contrevenant is None:
+            return jsonify({"error": "Contrevenant introuvable."}), 404
+
+        conn.execute(
+            """
+            INSERT INTO contrevenants_manuel (
+                business_id, supprime, etablissement,
+                proprietaire, adresse, ville
+            ) VALUES (?, 1, NULL, NULL, NULL, NULL)
+            ON CONFLICT(business_id) DO UPDATE SET
+                supprime = excluded.supprime,
+                etablissement = excluded.etablissement,
+                proprietaire = excluded.proprietaire,
+                adresse = excluded.adresse,
+                ville = excluded.ville
+            """,
+            (business_id,),
+        )
+        conn.execute(
+            "DELETE FROM violations WHERE business_id = ?",
+            (business_id,),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    return jsonify(
+        {"message": "Contrevenant supprimé avec succès."}
+    ), 200
+
+
+@app.route("/contrevenant/<int:business_id>", methods=["PUT"])
+def modifier_contrevenant(business_id):
+    data = request.get_json(silent=True)
+    error_message = valider_payload_contrevenant(data)
+    if error_message:
+        return jsonify({"error": error_message}), 400
+
+    conn = get_db_connection()
+    try:
+        contrevenant = get_contrevenant_actuel(conn, business_id)
+        if contrevenant is None:
+            return jsonify({"error": "Contrevenant introuvable."}), 404
+
+        updated_values = construire_update_contrevenant(contrevenant, data)
+
+        conn.execute(
+            """
+            UPDATE violations
+            SET etablissement = ?,
+                proprietaire = ?,
+                adresse = ?,
+                ville = ?
+            WHERE business_id = ?
+            """,
+            (
+                updated_values["etablissement"],
+                updated_values["proprietaire"],
+                updated_values["adresse"],
+                updated_values["ville"],
+                business_id,
+            ),
+        )
+        conn.execute(
+            """
+            INSERT INTO contrevenants_manuel (
+                business_id, supprime, etablissement,
+                proprietaire, adresse, ville
+            ) VALUES (?, 0, ?, ?, ?, ?)
+            ON CONFLICT(business_id) DO UPDATE SET
+                supprime = excluded.supprime,
+                etablissement = excluded.etablissement,
+                proprietaire = excluded.proprietaire,
+                adresse = excluded.adresse,
+                ville = excluded.ville
+            """,
+            (
+                business_id,
+                updated_values["etablissement"],
+                updated_values["proprietaire"],
+                updated_values["adresse"],
+                updated_values["ville"],
+            ),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    return jsonify(
+        {
+            "message": "Contrevenant modifié avec succès.",
+            "contrevenant": {
+                "business_id": business_id,
+                **updated_values,
+            },
+        }
+    ), 200
 
 
 @app.route("/doc")

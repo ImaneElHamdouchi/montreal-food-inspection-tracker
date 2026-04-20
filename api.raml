@@ -103,6 +103,96 @@ mediaType: application/json
             example: |
               {"error": "Paramètres 'du' et 'au' requis (format YYYY-MM-DD)."}
 
+/contrevenant/{business_id}:
+  uriParameters:
+    business_id:
+      displayName: Identifiant du contrevenant
+      description: Identifiant numérique de l'établissement (`business_id`).
+      type: integer
+      required: true
+      example: 101
+  put:
+    description: >
+      Modifie les informations d'un contrevenant et applique les changements à
+      toutes ses contraventions. Les données modifiées sont conservées même
+      après une synchronisation quotidienne.
+    body:
+      application/json:
+        type: object
+        properties:
+          etablissement:
+            type: string
+            minLength: 1
+            required: false
+            example: "Restaurant Modifié"
+          proprietaire:
+            type: string
+            minLength: 1
+            required: false
+            example: "Nouveau Propriétaire"
+          adresse:
+            type: string
+            minLength: 1
+            required: false
+            example: "789 rue Modifiée"
+          ville:
+            type: string
+            minLength: 1
+            required: false
+            example: "Laval"
+        example: |
+          {
+            "etablissement": "Restaurant Modifié",
+            "proprietaire": "Nouveau Propriétaire",
+            "adresse": "789 rue Modifiée",
+            "ville": "Laval"
+          }
+    responses:
+      200:
+        description: Contrevenant modifié avec succès.
+        body:
+          application/json:
+            example: |
+              {
+                "message": "Contrevenant modifié avec succès.",
+                "contrevenant": {
+                  "business_id": 101,
+                  "etablissement": "Restaurant Modifié",
+                  "proprietaire": "Nouveau Propriétaire",
+                  "adresse": "789 rue Modifiée",
+                  "ville": "Laval"
+                }
+              }
+      400:
+        description: Corps JSON manquant, invalide ou vide.
+        body:
+          application/json:
+            example: |
+              {"error": "Au moins un champ doit être fourni."}
+      404:
+        description: Aucun contrevenant ne correspond au `business_id`.
+        body:
+          application/json:
+            example: |
+              {"error": "Contrevenant introuvable."}
+  delete:
+    description: >
+      Supprime un contrevenant et toutes ses contraventions. La suppression est
+      conservée lors des synchronisations suivantes.
+    responses:
+      200:
+        description: Contrevenant supprimé avec succès.
+        body:
+          application/json:
+            example: |
+              {"message": "Contrevenant supprimé avec succès."}
+      404:
+        description: Aucun contrevenant ne correspond au `business_id`.
+        body:
+          application/json:
+            example: |
+              {"error": "Contrevenant introuvable."}
+
 /restaurants:
   get:
     description: >

@@ -25,3 +25,12 @@ CREATE TABLE IF NOT EXISTS inspections (
     description TEXT NOT NULL,
     created_at TEXT
 );
+
+CREATE TABLE IF NOT EXISTS contrevenants_manuel (
+    business_id INTEGER PRIMARY KEY,
+    supprime INTEGER NOT NULL DEFAULT 0,
+    etablissement TEXT,
+    proprietaire TEXT,
+    adresse TEXT,
+    ville TEXT
+);
