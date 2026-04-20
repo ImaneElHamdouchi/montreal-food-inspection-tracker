@@ -181,3 +181,56 @@ python3 app.py
 6. Vérifier que le tableau des infractions s'affiche avec la date, la
    description, l'adresse, le montant, le statut et la catégorie de chaque
    infraction.
+
+## D1
+
+### Comment tester
+
+1. S'assurer que la base de données est peuplée (voir A1 ci-dessus).
+
+2. Installer les dépendances si ce n'est pas déjà fait :
+
+```bash
+pip install -r requirements.txt
+```
+
+3. Lancer l'application :
+
+```bash
+python3 app.py
+```
+
+4. Tester le service REST directement avec `curl` :
+
+```bash
+# Requête valide – retourne HTTP 201
+curl -s -X POST http://127.0.0.1:5000/inspection \
+  -H "Content-Type: application/json" \
+  -d '{
+    "etablissement": "Restaurant Le Test",
+    "adresse": "456 rue Exemple",
+    "ville": "Montréal",
+    "date_visite": "2024-06-15",
+    "nom_client": "Tremblay",
+    "prenom_client": "Jean",
+    "description": "Présence de rongeurs dans la salle à manger."
+  }'
+
+# Champ manquant – retourne HTTP 400
+curl -s -X POST http://127.0.0.1:5000/inspection \
+  -H "Content-Type: application/json" \
+  -d '{"etablissement": "Test"}'
+
+# Corps non-JSON – retourne HTTP 400
+curl -s -X POST http://127.0.0.1:5000/inspection \
+  -H "Content-Type: application/json" \
+  -d 'pas du json'
+```
+
+5. Tester via le formulaire web :
+
+   Ouvrir `http://127.0.0.1:5000/plainte` dans le navigateur, remplir tous
+   les champs et cliquer sur **Soumettre la plainte**. Un message de succès
+   s'affiche si la demande est acceptée.
+
+6. Consulter la documentation de l'endpoint sur `http://127.0.0.1:5000/doc`.

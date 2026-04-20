@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faire une plainte – Inspections alimentaires Montréal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f4f6f9;
+      color: #222;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 16px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: #003366;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: #555;
+      font-size: 1rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      padding: 36px 40px;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      color: #003366;
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #ccd0d9;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+      transition: border-color 0.2s;
+      outline: none;
+      background: #fff;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    textarea:focus {
+      border-color: #0055b3;
+      box-shadow: 0 0 0 3px rgba(0,85,179,0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .name-row {
+      display: flex;
+      gap: 16px;
+    }
+
+    .name-row .field {
+      flex: 1;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 12px;
+      background: #003366;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 4px;
+    }
+
+    button[type="submit"]:hover {
+      background: #0055b3;
+    }
+
+    button[type="submit"]:disabled {
+      background: #aaa;
+      cursor: not-allowed;
+    }
+
+    .alert {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+
+    .alert-error {
+      background: #fdecea;
+      border: 1px solid #f5c6cb;
+      color: #842029;
+    }
+
+    .alert-success {
+      background: #d1e7dd;
+      border: 1px solid #a3cfbb;
+      color: #0f5132;
+    }
+
+    .back-link {
+      margin-top: 20px;
+      font-size: 0.875rem;
+    }
+
+    .back-link a {
+      color: #0055b3;
+      text-decoration: none;
+    }
+
+    .back-link a:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      margin-top: 48px;
+      font-size: 0.8rem;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Faire une plainte</h1>
+    <p>Signaler un problème dans un établissement alimentaire de Montréal</p>
+  </header>
+
+  <div class="card">
+    <h2>Demande d'inspection</h2>
+
+    <div class="alert alert-error" id="error-msg"></div>
+    <div class="alert alert-success" id="success-msg"></div>
+
+    <form id="plainte-form" novalidate>
+      <label for="etablissement">Nom de l'établissement</label>
+      <input type="text" id="etablissement" name="etablissement"
+             placeholder="ex. Restaurant Le Coin" required>
+
+      <label for="adresse">Adresse</label>
+      <input type="text" id="adresse" name="adresse"
+             placeholder="ex. 123 rue Sainte-Catherine" required>
+
+      <label for="ville">Ville</label>
+      <input type="text" id="ville" name="ville"
+             placeholder="ex. Montréal" required>
+
+      <label for="date_visite">Date de la visite</label>
+      <input type="date" id="date_visite" name="date_visite" required>
+
+      <div class="name-row">
+        <div class="field">
+          <label for="prenom_client">Prénom</label>
+          <input type="text" id="prenom_client" name="prenom_client"
+                 placeholder="ex. Jean" required>
+        </div>
+        <div class="field">
+          <label for="nom_client">Nom</label>
+          <input type="text" id="nom_client" name="nom_client"
+                 placeholder="ex. Tremblay" required>
+        </div>
+      </div>
+
+      <label for="description">Description du problème</label>
+      <textarea id="description" name="description"
+                placeholder="Décrivez le problème observé..." required></textarea>
+
+      <button type="submit" id="submit-btn">Soumettre la plainte</button>
+    </form>
+
+    <p class="back-link"><a href="/">&larr; Retour à l'accueil</a></p>
+  </div>
+
+  <footer>Ville de Montréal – Données ouvertes sur les inspections alimentaires</footer>
+
+  <script>
+    document.getElementById('plainte-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      var errorEl = document.getElementById('error-msg');
+      var successEl = document.getElementById('success-msg');
+      var btn = document.getElementById('submit-btn');
+
+      errorEl.style.display = 'none';
+      successEl.style.display = 'none';
+
+      var etablissement = document.getElementById('etablissement').value.trim();
+      var adresse = document.getElementById('adresse').value.trim();
+      var ville = document.getElementById('ville').value.trim();
+      var dateVisite = document.getElementById('date_visite').value.trim();
+      var prenom = document.getElementById('prenom_client').value.trim();
+      var nom = document.getElementById('nom_client').value.trim();
+      var description = document.getElementById('description').value.trim();
+
+      if (!etablissement || !adresse || !ville || !dateVisite ||
+          !prenom || !nom || !description) {
+        errorEl.textContent = 'Veuillez remplir tous les champs obligatoires.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      var payload = {
+        etablissement: etablissement,
+        adresse: adresse,
+        ville: ville,
+        date_visite: dateVisite,
+        prenom_client: prenom,
+        nom_client: nom,
+        description: description
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Envoi en cours...';
+
+      fetch('/inspection', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      })
+        .then(function (response) {
+          return response.json().then(function (data) {
+            return {status: response.status, body: data};
+          });
+        })
+        .then(function (result) {
+          if (result.status === 201) {
+            successEl.textContent = result.body.message ||
+              'Votre demande d\'inspection a été soumise avec succès.';
+            successEl.style.display = 'block';
+            document.getElementById('plainte-form').reset();
+          } else {
+            var msg = result.body.error || 'Une erreur est survenue.';
+            if (result.body.details && result.body.details.length) {
+              msg += ' ' + result.body.details.join('; ');
+            }
+            errorEl.textContent = msg;
+            errorEl.style.display = 'block';
+          }
+        })
+        .catch(function () {
+          errorEl.textContent = 'Erreur de connexion au serveur.';
+          errorEl.style.display = 'block';
+        })
+        .finally(function () {
+          btn.disabled = false;
+          btn.textContent = 'Soumettre la plainte';
+        });
+    });
+  </script>
+</body>
+</html>

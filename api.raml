@@ -173,3 +173,86 @@ mediaType: application/json
           application/json:
             example: |
               {"error": "Paramètre 'etablissement' requis."}
+
+/inspection:
+  post:
+    description: >
+      Soumet une demande d'inspection pour un établissement alimentaire.
+      Le corps de la requête doit être un objet JSON valide contenant les
+      informations sur l'établissement, la date de visite et les coordonnées
+      du client faisant la plainte.
+    body:
+      application/json:
+        type: object
+        properties:
+          etablissement:
+            type: string
+            description: Nom de l'établissement visité.
+            minLength: 1
+            required: true
+            example: "Restaurant Le Coin"
+          adresse:
+            type: string
+            description: Adresse de l'établissement.
+            minLength: 1
+            required: true
+            example: "123 rue Sainte-Catherine"
+          ville:
+            type: string
+            description: Ville de l'établissement.
+            minLength: 1
+            required: true
+            example: "Montréal"
+          date_visite:
+            type: string
+            description: Date de la visite du client (format ISO 8601 YYYY-MM-DD).
+            pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+            required: true
+            example: "2024-06-15"
+          nom_client:
+            type: string
+            description: Nom du client faisant la plainte.
+            minLength: 1
+            required: true
+            example: "Tremblay"
+          prenom_client:
+            type: string
+            description: Prénom du client faisant la plainte.
+            minLength: 1
+            required: true
+            example: "Jean"
+          description:
+            type: string
+            description: Description du problème observé.
+            minLength: 1
+            required: true
+            example: "Présence de rongeurs dans la salle à manger."
+        example: |
+          {
+            "etablissement": "Restaurant Le Coin",
+            "adresse": "123 rue Sainte-Catherine",
+            "ville": "Montréal",
+            "date_visite": "2024-06-15",
+            "nom_client": "Tremblay",
+            "prenom_client": "Jean",
+            "description": "Présence de rongeurs dans la salle à manger."
+          }
+    responses:
+      201:
+        description: Demande d'inspection créée avec succès.
+        body:
+          application/json:
+            example: |
+              {"message": "Demande d'inspection créée avec succès."}
+      400:
+        description: >
+          Données manquantes ou invalides. Le corps JSON est obligatoire et
+          tous les champs requis doivent être présents et non vides.
+        body:
+          application/json:
+            example: |
+              {
+                "error": "Données invalides.",
+                "details": ["'etablissement' is a required property"]
+              }
+

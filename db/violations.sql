@@ -13,3 +13,15 @@ CREATE TABLE IF NOT EXISTS violations (
     date_statut TEXT,
     categorie TEXT
 );
+
+CREATE TABLE IF NOT EXISTS inspections (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    etablissement TEXT NOT NULL,
+    adresse TEXT NOT NULL,
+    ville TEXT NOT NULL,
+    date_visite TEXT NOT NULL,
+    prenom_client TEXT NOT NULL,
+    nom_client TEXT NOT NULL,
+    description TEXT NOT NULL,
+    created_at TEXT
+);

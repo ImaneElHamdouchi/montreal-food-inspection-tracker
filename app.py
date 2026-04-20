@@ -1,8 +1,10 @@
 import re
 import sqlite3
+from datetime import datetime
 from flask import Flask, jsonify, render_template, request, send_file
 from apscheduler.schedulers.background import BackgroundScheduler
 from import_data import main as sync_data
+import jsonschema
 # from datetime import datetime, timedelta
 
 app = Flask(__name__)
@@ -125,6 +127,73 @@ def infractions():
 @app.route("/doc")
 def doc():
     return send_file("static/doc.html")
+
+
+INSPECTION_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "etablissement": {"type": "string", "minLength": 1},
+        "adresse": {"type": "string", "minLength": 1},
+        "ville": {"type": "string", "minLength": 1},
+        "date_visite": {
+            "type": "string",
+            "pattern": r"^\d{4}-\d{2}-\d{2}$"
+        },
+        "nom_client": {"type": "string", "minLength": 1},
+        "prenom_client": {"type": "string", "minLength": 1},
+        "description": {"type": "string", "minLength": 1},
+    },
+    "required": [
+        "etablissement", "adresse", "ville", "date_visite",
+        "nom_client", "prenom_client", "description"
+    ],
+    "additionalProperties": False
+}
+
+
+@app.route("/inspection", methods=["POST"])
+def inspection():
+    data = request.get_json(silent=True)
+    if data is None:
+        return jsonify({"error": "Corps JSON invalide ou manquant."}), 400
+
+    validator = jsonschema.Draft7Validator(INSPECTION_SCHEMA)
+    errors = sorted(validator.iter_errors(data), key=str)
+    if errors:
+        messages = [e.message for e in errors]
+        return jsonify(
+            {"error": "Données invalides.", "details": messages}
+        ), 400
+
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    conn = get_db_connection()
+    try:
+        conn.execute(
+            "INSERT INTO inspections"
+            " (etablissement, adresse, ville, date_visite,"
+            "  prenom_client, nom_client, description, created_at)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                data["etablissement"],
+                data["adresse"],
+                data["ville"],
+                data["date_visite"],
+                data["prenom_client"],
+                data["nom_client"],
+                data["description"],
+                now,
+            )
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    return jsonify({"message": "Demande d'inspection créée avec succès."}), 201
+
+
+@app.route("/plainte")
+def plainte():
+    return render_template("plainte.html")
 
 
 if __name__ == "__main__":
