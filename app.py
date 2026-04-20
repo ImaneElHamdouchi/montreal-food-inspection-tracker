@@ -1,4 +1,6 @@
 import base64
+import csv
+import io
 import re
 import sqlite3
 import xml.etree.ElementTree as ET
@@ -365,6 +367,39 @@ def etablissements_xml():
     contenu = ET.tostring(racine, encoding="unicode", xml_declaration=False)
     contenu_utf8 = '<?xml version="1.0" encoding="UTF-8"?>\n' + contenu
     return Response(contenu_utf8, mimetype="application/xml; charset=utf-8")
+
+
+@app.route("/etablissements.csv")
+def etablissements_csv():
+    """Retourne les établissements avec leur nombre d'infractions en CSV."""
+    conn = get_db_connection()
+    try:
+        lignes = conn.execute(
+            """
+            SELECT etablissement, COUNT(*) AS nb_infractions
+            FROM violations
+            WHERE etablissement IS NOT NULL AND etablissement != ''
+            GROUP BY etablissement
+            ORDER BY nb_infractions DESC
+            """
+        ).fetchall()
+    finally:
+        conn.close()
+
+    sortie = io.StringIO()
+    ecrivain = csv.writer(sortie)
+    ecrivain.writerow(["etablissement", "nb_infractions"])
+    for ligne in lignes:
+        ecrivain.writerow([ligne["etablissement"], ligne["nb_infractions"]])
+
+    contenu = sortie.getvalue().encode("utf-8")
+    return Response(
+        contenu,
+        mimetype="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": "attachment; filename=etablissements.csv"
+        },
+    )
 
 
 @app.route("/doc")

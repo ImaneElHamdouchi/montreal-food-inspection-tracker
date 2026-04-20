@@ -251,6 +251,27 @@ mediaType: application/json
                 </etablissement>
               </etablissements>
 
+/etablissements.csv:
+  get:
+    description: >
+      Retourne la liste de tous les établissements ayant commis une ou
+      plusieurs infractions alimentaires au format CSV (encodage UTF-8).
+      Les données sont identiques à celles du point /etablissements, triées
+      en ordre décroissant du nombre d'infractions. Le fichier contient une
+      ligne d'en-tête suivie d'une ligne par établissement.
+    responses:
+      200:
+        description: >
+          Fichier CSV UTF-8 contenant la liste des établissements et leur
+          nombre d'infractions, triée en ordre décroissant.
+        body:
+          text/csv:
+            example: |
+              etablissement,nb_infractions
+              Restaurant ABC,10
+              Casse-Croûte XYZ,3
+              Boulangerie Centrale,1
+
 /restaurants:
   get:
     description: >

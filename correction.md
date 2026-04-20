@@ -394,6 +394,35 @@ d'infractions, par exemple :
 
 4. Consulter la documentation de l'endpoint sur `http://127.0.0.1:5000/doc`.
 
+## C3
+
+### Comment tester
+
+1. S'assurer que la base de données est peuplée (voir A1 ci-dessus).
+
+2. Lancer l'application :
+
+```bash
+python3 app.py
+```
+
+3. Appeler le service REST CSV :
+
+```bash
+curl http://127.0.0.1:5000/etablissements.csv
+```
+
+La réponse est un fichier CSV UTF-8, par exemple :
+
+```
+etablissement,nb_infractions
+Restaurant ABC,10
+Restaurant DEF,3
+Restaurant XYZ,1
+```
+
+4. Consulter la documentation de l'endpoint sur `http://127.0.0.1:5000/doc`.
+
 ## D4 – Authentification Basic Auth pour D3
 
 ### Données d'authentification
