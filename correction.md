@@ -353,6 +353,47 @@ d'infractions, par exemple :
 
 4. Consulter la documentation de l'endpoint sur `http://127.0.0.1:5000/doc`.
 
+## C2
+
+### Comment tester
+
+1. S'assurer que la base de données est peuplée (voir A1 ci-dessus).
+
+2. Lancer l'application :
+
+```bash
+python3 app.py
+```
+
+3. Appeler le service REST XML :
+
+```bash
+curl http://127.0.0.1:5000/etablissements.xml
+```
+
+La réponse est un document XML UTF-8 trié du plus grand au plus petit nombre
+d'infractions, par exemple :
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<etablissements>
+  <etablissement>
+    <nom>Restaurant ABC</nom>
+    <nb_infractions>10</nb_infractions>
+  </etablissement>
+  <etablissement>
+    <nom>Restaurant DEF</nom>
+    <nb_infractions>3</nb_infractions>
+  </etablissement>
+  <etablissement>
+    <nom>Restaurant XYZ</nom>
+    <nb_infractions>1</nb_infractions>
+  </etablissement>
+</etablissements>
+```
+
+4. Consulter la documentation de l'endpoint sur `http://127.0.0.1:5000/doc`.
+
 ## D4 – Authentification Basic Auth pour D3
 
 ### Données d'authentification

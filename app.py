@@ -1,8 +1,9 @@
 import base64
 import re
 import sqlite3
+import xml.etree.ElementTree as ET
 from datetime import datetime
-from flask import Flask, jsonify, render_template, request, send_file
+from flask import Flask, Response, jsonify, render_template, request, send_file
 from werkzeug.security import check_password_hash
 from apscheduler.schedulers.background import BackgroundScheduler
 from import_data import main as sync_data
@@ -334,6 +335,36 @@ def etablissements():
     finally:
         conn.close()
     return jsonify([dict(ligne) for ligne in lignes])
+
+
+@app.route("/etablissements.xml")
+def etablissements_xml():
+    """Retourne les établissements avec leur nombre d'infractions en XML."""
+    conn = get_db_connection()
+    try:
+        lignes = conn.execute(
+            """
+            SELECT etablissement, COUNT(*) AS nb_infractions
+            FROM violations
+            WHERE etablissement IS NOT NULL AND etablissement != ''
+            GROUP BY etablissement
+            ORDER BY nb_infractions DESC
+            """
+        ).fetchall()
+    finally:
+        conn.close()
+
+    racine = ET.Element("etablissements")
+    for ligne in lignes:
+        noeud = ET.SubElement(racine, "etablissement")
+        ET.SubElement(noeud, "nom").text = ligne["etablissement"]
+        ET.SubElement(noeud, "nb_infractions").text = str(
+            ligne["nb_infractions"]
+        )
+
+    contenu = ET.tostring(racine, encoding="unicode", xml_declaration=False)
+    contenu_utf8 = '<?xml version="1.0" encoding="UTF-8"?>\n' + contenu
+    return Response(contenu_utf8, mimetype="application/xml; charset=utf-8")
 
 
 @app.route("/doc")

@@ -224,6 +224,33 @@ mediaType: application/json
                 {"etablissement": "Boulangerie Centrale", "nb_infractions": 1}
               ]
 
+/etablissements.xml:
+  get:
+    description: >
+      Retourne la liste de tous les établissements ayant commis une ou
+      plusieurs infractions alimentaires au format XML (encodage UTF-8).
+      Les données sont identiques à celles du point /etablissements, triées
+      en ordre décroissant du nombre d'infractions.
+    responses:
+      200:
+        description: >
+          Liste des établissements et leur nombre d'infractions en XML,
+          triée en ordre décroissant.
+        body:
+          application/xml:
+            example: |
+              <?xml version="1.0" encoding="UTF-8"?>
+              <etablissements>
+                <etablissement>
+                  <nom>Restaurant ABC</nom>
+                  <nb_infractions>10</nb_infractions>
+                </etablissement>
+                <etablissement>
+                  <nom>Casse-Croûte XYZ</nom>
+                  <nb_infractions>3</nb_infractions>
+                </etablissement>
+              </etablissements>
+
 /restaurants:
   get:
     description: >
