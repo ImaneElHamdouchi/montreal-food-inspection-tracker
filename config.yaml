@@ -1,0 +1,16 @@
+# courriel:
+#   destinataire: admin@example.com
+#   expediteur: noreply@example.com
+#   sujet: "Nouvelles contraventions alimentaires détectées"
+#   smtp_serveur: localhost
+#   smtp_port: 25
+#   tls: false
+#   smtp_utilisateur: ""
+#   smtp_mot_de_passe: ""
+
+courriel:
+  destinataire: test@example.com
+  expediteur: noreply@example.com
+  smtp_serveur: localhost
+  smtp_port: 1025
+  tls: false

@@ -71,10 +71,6 @@ python3 app.py
 
 ## A3
 
-### Fonctionnalité implémentée
-
-Un `BackgroundScheduler` (APScheduler) est démarré au lancement de l'application Flask. Il exécute automatiquement la synchronisation des données de la ville de Montréal chaque jour à minuit (00h00) en appelant la fonction `main()` de `import_data.py`. Cette fonction télécharge le fichier CSV des infractions alimentaires et met à jour la base de données SQLite via `INSERT OR REPLACE`.
-
 ### Comment tester
 
 1. Installer les dépendances :
@@ -102,14 +98,6 @@ scheduler.add_job(sync_data, "date", run_date=run_time)
 Relancer l'application et observer après ~10 secondes les messages de téléchargement et d'insertion dans la console.
 
 ## A4
-
-### Régénérer la documentation HTML
-
-Si `api.raml` est modifié, regénérer `static/doc.html` avec :
-
-```bash
-raml2html api.raml -o static/doc.html
-```
 
 ### Comment tester
 
@@ -181,6 +169,79 @@ python3 app.py
 6. Vérifier que le tableau des infractions s'affiche avec la date, la
    description, l'adresse, le montant, le statut et la catégorie de chaque
    infraction.
+
+## B1
+
+### Comment tester
+
+#### 1. Configurer le destinataire dans `config.yaml`
+
+Éditer le fichier `config.yaml` à la racine du projet et renseigner les
+paramètres SMTP ainsi que l'adresse destinataire :
+
+```yaml
+courriel:
+  destinataire: votre@adresse.com
+  expediteur: noreply@example.com
+  sujet: 'Nouvelles contraventions alimentaires détectées'
+  smtp_serveur: localhost # ou smtp.gmail.com, etc.
+  smtp_port: 25
+  tls: false
+  smtp_utilisateur: ''
+  smtp_mot_de_passe: ''
+```
+
+#### 2. Tester avec un serveur SMTP local
+
+Lancer un serveur SMTP de débogage intégré à Python dans un terminal séparé :
+
+```bash
+python3 -m smtpd -n -c DebuggingServer localhost:1025
+```
+
+Puis adapter `config.yaml` :
+
+```yaml
+courriel:
+  destinataire: test@example.com
+  expediteur: noreply@example.com
+  smtp_serveur: localhost
+  smtp_port: 1025
+  tls: false
+```
+
+#### 3. Vider partiellement la db pour simuler de nouvelles contraventions
+
+```bash
+python3 -c "
+import sqlite3
+conn = sqlite3.connect('db/violations.db')
+conn.execute('DELETE FROM violations WHERE id_poursuite IN (SELECT id_poursuite FROM violations LIMIT 5)')
+conn.commit(); conn.close()
+print('5 violations supprimées.')
+"
+```
+
+#### 4. Lancer l'importation
+
+```bash
+python3 import_data.py
+```
+
+La sortie indiquera le nombre de nouveaux établissements détectés et
+confirmera l'envoi du courriel. Le serveur SMTP de débogage affichera
+le contenu du message reçu.
+
+#### 5. Vérifier que l'envoi n'a pas lieu sans nouvelles contraventions
+
+Relancer immédiatement une deuxième fois :
+
+```bash
+python3 import_data.py
+```
+
+La sortie doit afficher `Aucune nouvelle contravention détectée.` et
+aucun courriel n'est envoyé.
 
 ## C1
 
