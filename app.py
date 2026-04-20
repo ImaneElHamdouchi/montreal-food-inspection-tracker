@@ -1,7 +1,9 @@
+import base64
 import re
 import sqlite3
 from datetime import datetime
 from flask import Flask, jsonify, render_template, request, send_file
+from werkzeug.security import check_password_hash
 from apscheduler.schedulers.background import BackgroundScheduler
 from import_data import main as sync_data
 import jsonschema
@@ -27,6 +29,30 @@ def get_db_connection():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
+
+
+def valider_authentification_basic(requete):
+    """Valide les credentials Basic Auth d'une requête entrante."""
+    entete_auth = requete.headers.get("Authorization", "")
+    if not entete_auth.startswith("Basic "):
+        return False
+    try:
+        decoded = base64.b64decode(entete_auth[6:]).decode("utf-8")
+        nom_utilisateur, mot_de_passe = decoded.split(":", 1)
+    except Exception:
+        return False
+    conn = get_db_connection()
+    try:
+        utilisateur = conn.execute(
+            "SELECT mot_de_passe FROM utilisateurs"
+            " WHERE nom_utilisateur = ?",
+            (nom_utilisateur,),
+        ).fetchone()
+    finally:
+        conn.close()
+    if utilisateur is None:
+        return False
+    return check_password_hash(utilisateur["mot_de_passe"], mot_de_passe)
 
 
 def get_contrevenant_actuel(conn, business_id):
@@ -177,6 +203,12 @@ def infractions():
 
 @app.route("/contrevenant/<int:business_id>", methods=["DELETE"])
 def supprimer_contrevenant(business_id):
+    if not valider_authentification_basic(request):
+        return (
+            jsonify({"error": "Authentification requise."}),
+            401,
+            {"WWW-Authenticate": 'Basic realm="Contrevenants"'},
+        )
     conn = get_db_connection()
     try:
         contrevenant = get_contrevenant_actuel(conn, business_id)
@@ -213,6 +245,12 @@ def supprimer_contrevenant(business_id):
 
 @app.route("/contrevenant/<int:business_id>", methods=["PUT"])
 def modifier_contrevenant(business_id):
+    if not valider_authentification_basic(request):
+        return (
+            jsonify({"error": "Authentification requise."}),
+            401,
+            {"WWW-Authenticate": 'Basic realm="Contrevenants"'},
+        )
     data = request.get_json(silent=True)
     error_message = valider_payload_contrevenant(data)
     if error_message:

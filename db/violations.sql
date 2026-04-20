@@ -34,3 +34,15 @@ CREATE TABLE IF NOT EXISTS contrevenants_manuel (
     adresse TEXT,
     ville TEXT
 );
+
+CREATE TABLE IF NOT EXISTS utilisateurs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom_utilisateur TEXT NOT NULL UNIQUE,
+    mot_de_passe TEXT NOT NULL
+);
+
+INSERT OR IGNORE INTO utilisateurs (nom_utilisateur, mot_de_passe)
+VALUES (
+    'admin',
+    'scrypt:32768:8:1$Wac9wTv7NcdhN8De$0f4a87e153b4f1cb984d7bc8a85a7eb1c5e2d4683fe441256e9aabff43f9964e6fe0a37399c51a2d1b256175dddf64da59688eda734a0ecec3de85cea4658ea1'
+);

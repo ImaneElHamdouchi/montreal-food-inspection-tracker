@@ -321,3 +321,60 @@ python3 import_data.py
 - Vérifier qu'un contrevenant modifié conserve ses nouvelles valeurs.
 
 9. Vérifier la documentation de l'API sur `http://127.0.0.1:5000/doc`.
+
+## D4 – Authentification Basic Auth pour D3
+
+### Données d'authentification
+
+| Champ             | Valeur     |
+| ----------------- | ---------- |
+| Nom d'utilisateur | `admin`    |
+| Mot de passe      | `admin123` |
+
+### Comment tester
+
+1. S'assurer que la base de données est peuplée (voir A1 ci-dessus).
+
+2. Lancer l'application :
+
+```bash
+python3 app.py
+```
+
+3. Tenter une suppression **sans** credentials (retourne HTTP 401) :
+
+```bash
+curl -s -X DELETE http://127.0.0.1:5000/contrevenant/1
+```
+
+4. Tenter une suppression **avec** credentials valides (retourne HTTP 200
+   ou 404 si le contrevenant n'existe pas) :
+
+```bash
+curl -s -X DELETE http://127.0.0.1:5000/contrevenant/1 \
+  -u admin:admin123
+```
+
+5. Tenter une modification **sans** credentials (retourne HTTP 401) :
+
+```bash
+curl -s -X PUT http://127.0.0.1:5000/contrevenant/1 \
+  -H "Content-Type: application/json" \
+  -d '{"etablissement": "Nouveau nom"}'
+```
+
+6. Tenter une modification **avec** credentials valides :
+
+```bash
+curl -s -X PUT http://127.0.0.1:5000/contrevenant/1 \
+  -u admin:admin123 \
+  -H "Content-Type: application/json" \
+  -d '{"etablissement": "Nouveau nom"}'
+```
+
+7. Tenter avec des credentials invalides (retourne HTTP 401) :
+
+```bash
+curl -s -X DELETE http://127.0.0.1:5000/contrevenant/1 \
+  -u admin:mauvais_mot_de_passe
+```
