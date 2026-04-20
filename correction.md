@@ -182,6 +182,107 @@ python3 app.py
    description, l'adresse, le montant, le statut et la catégorie de chaque
    infraction.
 
+## C1
+
+### Comment tester
+
+1. S'assurer que la base de données est peuplée (voir A1 ci-dessus).
+
+2. Lancer l'application :
+
+```bash
+python3 app.py
+```
+
+3. Appeler le service REST :
+
+```bash
+curl http://127.0.0.1:5000/etablissements
+```
+
+La réponse est un tableau JSON trié du plus grand au plus petit nombre
+d'infractions, par exemple :
+
+```json
+[
+  { "etablissement": "Restaurant ABC", "nb_infractions": 10 },
+  { "etablissement": "Restaurant DEF", "nb_infractions": 3 },
+  { "etablissement": "Restaurant XYZ", "nb_infractions": 1 }
+]
+```
+
+4. Consulter la documentation de l'endpoint sur `http://127.0.0.1:5000/doc`.
+
+## C2
+
+### Comment tester
+
+1. S'assurer que la base de données est peuplée (voir A1 ci-dessus).
+
+2. Lancer l'application :
+
+```bash
+python3 app.py
+```
+
+3. Appeler le service REST XML :
+
+```bash
+curl http://127.0.0.1:5000/etablissements.xml
+```
+
+La réponse est un document XML UTF-8 trié du plus grand au plus petit nombre
+d'infractions, par exemple :
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<etablissements>
+  <etablissement>
+    <nom>Restaurant ABC</nom>
+    <nb_infractions>10</nb_infractions>
+  </etablissement>
+  <etablissement>
+    <nom>Restaurant DEF</nom>
+    <nb_infractions>3</nb_infractions>
+  </etablissement>
+  <etablissement>
+    <nom>Restaurant XYZ</nom>
+    <nb_infractions>1</nb_infractions>
+  </etablissement>
+</etablissements>
+```
+
+4. Consulter la documentation de l'endpoint sur `http://127.0.0.1:5000/doc`.
+
+## C3
+
+### Comment tester
+
+1. S'assurer que la base de données est peuplée (voir A1 ci-dessus).
+
+2. Lancer l'application :
+
+```bash
+python3 app.py
+```
+
+3. Appeler le service REST CSV :
+
+```bash
+curl http://127.0.0.1:5000/etablissements.csv
+```
+
+La réponse est un fichier CSV UTF-8, par exemple :
+
+```
+etablissement,nb_infractions
+Restaurant ABC,10
+Restaurant DEF,3
+Restaurant XYZ,1
+```
+
+4. Consulter la documentation de l'endpoint sur `http://127.0.0.1:5000/doc`.
+
 ## D1
 
 ### Comment tester
@@ -321,107 +422,6 @@ python3 import_data.py
 - Vérifier qu'un contrevenant modifié conserve ses nouvelles valeurs.
 
 9. Vérifier la documentation de l'API sur `http://127.0.0.1:5000/doc`.
-
-## C1
-
-### Comment tester
-
-1. S'assurer que la base de données est peuplée (voir A1 ci-dessus).
-
-2. Lancer l'application :
-
-```bash
-python3 app.py
-```
-
-3. Appeler le service REST :
-
-```bash
-curl http://127.0.0.1:5000/etablissements
-```
-
-La réponse est un tableau JSON trié du plus grand au plus petit nombre
-d'infractions, par exemple :
-
-```json
-[
-  { "etablissement": "Restaurant ABC", "nb_infractions": 10 },
-  { "etablissement": "Restaurant DEF", "nb_infractions": 3 },
-  { "etablissement": "Restaurant XYZ", "nb_infractions": 1 }
-]
-```
-
-4. Consulter la documentation de l'endpoint sur `http://127.0.0.1:5000/doc`.
-
-## C2
-
-### Comment tester
-
-1. S'assurer que la base de données est peuplée (voir A1 ci-dessus).
-
-2. Lancer l'application :
-
-```bash
-python3 app.py
-```
-
-3. Appeler le service REST XML :
-
-```bash
-curl http://127.0.0.1:5000/etablissements.xml
-```
-
-La réponse est un document XML UTF-8 trié du plus grand au plus petit nombre
-d'infractions, par exemple :
-
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<etablissements>
-  <etablissement>
-    <nom>Restaurant ABC</nom>
-    <nb_infractions>10</nb_infractions>
-  </etablissement>
-  <etablissement>
-    <nom>Restaurant DEF</nom>
-    <nb_infractions>3</nb_infractions>
-  </etablissement>
-  <etablissement>
-    <nom>Restaurant XYZ</nom>
-    <nb_infractions>1</nb_infractions>
-  </etablissement>
-</etablissements>
-```
-
-4. Consulter la documentation de l'endpoint sur `http://127.0.0.1:5000/doc`.
-
-## C3
-
-### Comment tester
-
-1. S'assurer que la base de données est peuplée (voir A1 ci-dessus).
-
-2. Lancer l'application :
-
-```bash
-python3 app.py
-```
-
-3. Appeler le service REST CSV :
-
-```bash
-curl http://127.0.0.1:5000/etablissements.csv
-```
-
-La réponse est un fichier CSV UTF-8, par exemple :
-
-```
-etablissement,nb_infractions
-Restaurant ABC,10
-Restaurant DEF,3
-Restaurant XYZ,1
-```
-
-4. Consulter la documentation de l'endpoint sur `http://127.0.0.1:5000/doc`.
 
 ## D4 – Authentification Basic Auth pour D3
 
