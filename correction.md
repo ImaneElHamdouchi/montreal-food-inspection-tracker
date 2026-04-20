@@ -2,6 +2,8 @@
 
 # TODO!!! VIDER LA DB AVANT DE ZIP ET ENVOYER
 
+# TODO!!! RENOMMER violations.sql to db.sql
+
 ## A1
 
 ### Comment tester
@@ -137,6 +139,27 @@ curl "http://127.0.0.1:5000/contrevenants?du=01-01-2012&au=31-12-2013"
 Ouvrir `http://127.0.0.1:5000/doc` dans le navigateur.
 
 ## A5
+
+### Comment tester
+
+1. S'assurer que la base de données est peuplée (voir A1 ci-dessus).
+
+2. Lancer l'application :
+
+```bash
+python3 app.py
+```
+
+3. Ouvrir le navigateur à l'adresse `http://127.0.0.1:5000/`.
+
+4. Dans la section **Recherche Ajax > Par période**, saisir deux dates, par exemple :
+
+- **Date de début** : `2012-01-01`
+- **Date de fin** : `2013-12-31`
+
+5. Cliquer sur **Rechercher** et vérifier que le tableau des contrevenants s'affiche avec le nom de chaque établissement et son nombre de contraventions pour la période.
+
+## A6
 
 ### Comment tester
 
