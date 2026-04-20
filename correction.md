@@ -322,6 +322,37 @@ python3 import_data.py
 
 9. Vérifier la documentation de l'API sur `http://127.0.0.1:5000/doc`.
 
+## C1
+
+### Comment tester
+
+1. S'assurer que la base de données est peuplée (voir A1 ci-dessus).
+
+2. Lancer l'application :
+
+```bash
+python3 app.py
+```
+
+3. Appeler le service REST :
+
+```bash
+curl http://127.0.0.1:5000/etablissements
+```
+
+La réponse est un tableau JSON trié du plus grand au plus petit nombre
+d'infractions, par exemple :
+
+```json
+[
+  { "etablissement": "Restaurant ABC", "nb_infractions": 10 },
+  { "etablissement": "Restaurant DEF", "nb_infractions": 3 },
+  { "etablissement": "Restaurant XYZ", "nb_infractions": 1 }
+]
+```
+
+4. Consulter la documentation de l'endpoint sur `http://127.0.0.1:5000/doc`.
+
 ## D4 – Authentification Basic Auth pour D3
 
 ### Données d'authentification

@@ -193,6 +193,37 @@ mediaType: application/json
             example: |
               {"error": "Contrevenant introuvable."}
 
+/etablissements:
+  get:
+    description: >
+      Retourne la liste de tous les établissements ayant commis une ou
+      plusieurs infractions alimentaires. Pour chaque établissement, le nombre
+      total d'infractions connues est indiqué. La liste est triée en ordre
+      décroissant du nombre d'infractions.
+    responses:
+      200:
+        description: >
+          Liste des établissements et leur nombre d'infractions, triée en ordre
+          décroissant.
+        body:
+          application/json:
+            type: array
+            items:
+              type: object
+              properties:
+                etablissement:
+                  type: string
+                  description: Nom de l'établissement.
+                nb_infractions:
+                  type: integer
+                  description: Nombre total d'infractions connues pour cet établissement.
+            example: |
+              [
+                {"etablissement": "Restaurant ABC", "nb_infractions": 10},
+                {"etablissement": "Casse-Croûte XYZ", "nb_infractions": 3},
+                {"etablissement": "Boulangerie Centrale", "nb_infractions": 1}
+              ]
+
 /restaurants:
   get:
     description: >

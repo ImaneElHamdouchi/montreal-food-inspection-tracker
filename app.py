@@ -317,6 +317,25 @@ def modifier_contrevenant(business_id):
     ), 200
 
 
+@app.route("/etablissements")
+def etablissements():
+    """Retourne la liste des établissements avec leur nombre d'infractions."""
+    conn = get_db_connection()
+    try:
+        lignes = conn.execute(
+            """
+            SELECT etablissement, COUNT(*) AS nb_infractions
+            FROM violations
+            WHERE etablissement IS NOT NULL AND etablissement != ''
+            GROUP BY etablissement
+            ORDER BY nb_infractions DESC
+            """
+        ).fetchall()
+    finally:
+        conn.close()
+    return jsonify([dict(ligne) for ligne in lignes])
+
+
 @app.route("/doc")
 def doc():
     return send_file("static/doc.html")
